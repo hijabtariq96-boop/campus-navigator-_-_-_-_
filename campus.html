@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Campus Navigator | Emerson University Multan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><style>:root{--navy:#0b1f3f;--gold:#d4a843;--bg:#f5f7fb;--tx:#1d2b3f;--mut:#5b6b82}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);scroll-behavior:smooth}html{scroll-behavior:smooth}
+.nav{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--navy);padding:10px 5%;border-bottom:3px solid var(--gold)}
+.brand{color:#fff;text-decoration:none;display:flex;flex-direction:column}.brand small{color:#b8c4d8;font-size:12px}
+.nav nav a{color:#fff;text-decoration:none;margin-left:16px;font-size:14px}.nav nav a:hover{color:var(--gold)}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:480px;background:var(--navy)}
+.hero-text{padding:60px 5%;color:#fff;align-self:center;z-index:1}.eyebrow{letter-spacing:3px;text-transform:uppercase;font-size:13px;color:var(--gold)}
+.hero h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);margin:10px 0}.hero h1 i{font-weight:400;font-size:.6em}.hero h1 span{color:var(--gold)}
+.hero p{color:#d6deec;max-width:480px;line-height:1.6}
+.hero-img{background:linear-gradient(90deg,#0b1f3f,transparent 45%),url(eum-home-gate.jpg) center/cover}
+.btn{display:inline-block;padding:11px 20px;border-radius:24px;border:2px solid #fff;color:#fff;text-decoration:none;font-weight:600;cursor:pointer;background:none;font-size:14px;margin:6px 4px 0 0}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}.btn.dark{color:var(--navy);border-color:var(--navy)}
+.stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:24px 5%;margin-top:-30px;position:relative}
+.stat{background:#fff;border-radius:12px;padding:16px 28px;box-shadow:0 4px 14px #0001;text-align:center;border-top:3px solid var(--navy)}.stat b{font-size:28px;display:block}.stat span{color:var(--mut);font-size:13px}
+.wrap{padding:50px 5%;max-width:1200px;margin:auto}h2{color:var(--navy);margin:0 0 6px;font-size:28px}.sub{color:var(--mut);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:1fr 1.4fr;gap:20px}.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 4px 14px #0001}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:12px}select,input{width:100%;padding:11px;margin-top:5px;border:1px solid #cdd5e2;border-radius:8px;font-size:14px}
+#map{height:440px;border-radius:12px;z-index:1}.result{margin-top:16px;padding:12px;background:#eef3fb;border-left:4px solid var(--navy);border-radius:6px;font-size:14px;line-height:1.5}
+.result img{width:100%;border-radius:8px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chip{padding:7px 14px;border:1px solid #cdd5e2;border-radius:20px;background:#fff;cursor:pointer;font-size:13px}.chip.on{background:var(--navy);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.loc{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px #0001;cursor:pointer;transition:.2s}.loc:hover{transform:translateY(-4px)}
+.loc img{width:100%;height:170px;object-fit:cover}.loc>div{padding:14px}.tag{font-size:11px;font-weight:700;color:#8a6a10;text-transform:uppercase}.loc h3{margin:4px 0;font-size:16px;color:var(--navy)}.loc p{margin:0;font-size:13px;color:var(--mut)}
+.about{max-width:800px}.note{background:#fff7e0;padding:12px;border-radius:8px}code{background:#e8edf5;padding:2px 6px;border-radius:4px}
+footer{background:var(--navy);color:#b8c4d8;text-align:center;padding:20px;font-size:13px}
+@media(max-width:800px){.hero,.grid2{grid-template-columns:1fr}.hero-img{min-height:240px}.nav nav a{margin:0 10px 0 0}}
+.row{font-size:13px;line-height:1.5;margin-top:4px;color:var(--tx)}.loc .row b{color:var(--navy)}.gl{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:#1a56c4}.btns{margin-top:12px}.btns .btn{color:var(--navy);border-color:var(--navy);font-size:13px;padding:9px 14px}.btns .btn.gold{color:var(--navy);border-color:var(--gold)}.more{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;color:#1a56c4}.modal{position:fixed;inset:0;background:#000a;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}.modal[hidden]{display:none}.mbox{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow:auto;position:relative}.mbox img{width:100%;height:220px;object-fit:cover;display:block}.mb{padding:16px}.mb h3{margin:4px 0;color:var(--navy)}.mb p{font-size:13px;color:var(--mut);margin:0 0 8px}.mb .row{margin-top:6px}.mx{position:absolute;top:8px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fffe;font-size:22px;cursor:pointer;z-index:1}
+.trip{background:#fff7e0;border-left:4px solid #c9a227;padding:10px 12px;border-radius:6px;margin-bottom:12px;font-size:14px;line-height:1.5}.trip .big{font-size:20px;font-weight:700;color:#14284b;margin:6px 0}.trip small{color:#5f6e85}
+</style></head><body>
+<header class="nav"><a class="brand" href="#home"><b>Smart Campus Navigator</b><small>Emerson University Multan</small></a>
+<nav><a href="#home">Home</a><a href="#route">Map &amp; Route</a><a href="#directory">Directory</a><a href="#about">About</a></nav></header>
+<section id="home" class="hero"><div class="hero-text"><p class="eyebrow">Learn · Innovate · Grow</p>
+<h1><i>Welcome to</i><br>Emerson University <span>Multan</span></h1>
+<p>Find departments, offices, halls, grounds and facilities across campus, with photos, room details and walking routes.</p>
+<a class="btn gold" href="#route">Open Route Finder</a> <a class="btn ghost" href="#directory">Browse Locations</a></div>
+<div class="hero-img"></div></section>
+<section class="stats" id="stats"></section>
+<section id="route" class="wrap"><h2>Campus Route Finder</h2><p class="sub">Choose a start and destination to see the estimated walking time, direction and route on the map.</p>
+<div class="grid2"><div class="card"><label>Starting point<select id="from"></select></label><label>Destination<select id="to"></select></label>
+<button class="btn gold" id="go">Show Route</button> <button class="btn ghost dark" id="reset">Reset</button><div id="result" class="result">Select two locations to begin.</div></div>
+<div id="map"></div></div></section>
+<section id="directory" class="wrap"><h2>Campus Directory</h2><p class="sub">Search by department, office, room or facility.</p>
+<input id="q" placeholder="Search departments, offices, rooms, facilities..."><div id="chips" class="chips"></div><div id="cards" class="cards"></div></section>
+<section id="about" class="wrap about"><h2>About Smart Campus Navigator</h2>
+<p>A student-built campus guide for Emerson University Multan. Department and facility details come from floor-wise surveys of the campus and are stored in <code>campus-data.json</code>. The site uses HTML, CSS, JavaScript, Leaflet and OpenStreetMap, plus a small C++ tool (<code>navigator.cpp</code>) for distance calculations.</p></section>
+<div id="modal" class="modal" hidden><div class="mbox"><button class="mx" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
+<footer>Smart Campus Navigator · Emerson University Multan</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><script>const DATA={
+ "university": "Emerson University Multan",
+ "locations": [
+  {
+   "id": 1,
+   "name": "Department of Computer Science & Technologies",
+   "category": "Academic Departments",
+   "image": "eum-computer-science.jpg",
+   "description": "Department of Computer Science & Technologies with 14 rooms.",
+   "details": [
+    [
+     "Building",
+     "Old Building"
+    ],
+    [
+     "Total rooms",
+     "14"
+    ],
+    [
+     "Ground floor",
+     "9, 10, 11, 12, 13, 14, 15"
+    ],
+    [
+     "First floor",
+     "CTB-B 1-F: 101, 102, 103, 104, 105, 106, 107"
+    ],
+    [
+     "Details",
+     "Rooms CTB 120, 121, 122 (Old Building, opposite Girls Ground)"
+    ],
+    [
+     "Offices",
+     "Scholarship Office (1st Floor); Transport Office (G.F); Dr. Shehzad (BS Coordinator Office, 1st Floor); Mansoor / Miss Iqra; Dr. Samina / Dr. Binish Raza; on 1st floor of IT Department's corridor"
+    ]
+   ],
+   "total_rooms": 14,
+   "lat": 30.21991,
+   "lng": 71.44325
+  },
+  {
+   "id": 2,
+   "name": "Department of Emerging Computing Technologies",
+   "category": "Academic Departments",
+   "image": "eum-emerging-computing.jpg",
+   "description": "Department of Emerging Computing Technologies with 6 rooms.",
+   "details": [
+    [
+     "Building",
+     "Labs"
+    ],
+    [
+     "Total rooms",
+     "6"
+    ],
+    [
+     "Total offices",
+     "4"
+    ],
+    [
+     "Ground floor",
+     "1 to 6"
+    ],
+    [
+     "Offices",
+     "Admin Office; Dr. Wasif Akbar Office; HOD Office (Dr. Sohail Raza); Dr. Inam Illahi Office (G.F)"
+    ]
+   ],
+   "total_rooms": 6,
+   "lat": 30.21991,
+   "lng": 71.44395
+  },
+  {
+   "id": 3,
+   "name": "Department of Accounting, Commerce & Economics",
+   "category": "Academic Departments",
+   "image": "eum-main-building.jpg",
+   "description": "Department of Accounting, Commerce & Economics with 9 rooms.",
+   "details": [
+    [
+     "Building",
+     "Old Building (opposite Girls Ground)"
+    ],
+    [
+     "Total rooms",
+     "9"
+    ],
+    [
+     "First floor",
+     "201, 202, 203, 204, 205 (Hall), 206, 207, 208, 209 (Hall)"
+    ]
+   ],
+   "total_rooms": 9,
+   "lat": 30.21991,
+   "lng": 71.44465
+  },
+  {
+   "id": 4,
+   "name": "Department of Business & Public Administration",
+   "category": "Academic Departments",
+   "image": "eum-business-administration.jpg",
+   "description": "Department of Business & Public Administration with 14 rooms.",
+   "details": [
+    [
+     "Total rooms",
+     "14"
+    ],
+    [
+     "Total offices",
+     "3"
+    ],
+    [
+     "Ground floor",
+     "R# 1, 2, 3, 4, 5, 6, 7"
+    ],
+    [
+     "First floor",
+     "R# F-8, F-9, F-10, F-11, F-12, F-13, F-14"
+    ],
+    [
+     "Offices",
+     "HOD Room (G.F); Coordinator Room (G.F); Faculty Room (G.F)"
+    ]
+   ],
+   "total_rooms": 14,
+   "lat": 30.21991,
+   "lng": 71.44535
+  },
+  {
+   "id": 5,
+   "name": "Department of Media, Creative Arts & Global Political Studies",
+   "category": "Academic Departments",
+   "image": "eum-media-creative-arts.jpg",
+   "description": "Department of Media, Creative Arts & Global Political Studies with 5 rooms.",
+   "details": [
+    [
+     "Building",
+     "Political Science"
+    ],
+    [
+     "Total rooms",
+     "5"
+    ],
+    [
+     "Total offices",
+     "1"
+    ],
+    [
+     "Ground floor",
+     "1, 2"
+    ],
+    [
+     "First floor",
+     "3, 4, 5"
+    ],
+    [
+     "Offices",
+     "Political Science Office; Staff Room"
+    ]
+   ],
+   "total_rooms": 5,
+   "lat": 30.21991,
+   "lng": 71.44605
+  },
+  {
+   "id": 6,
+   "name": "Department of Social & Behavioral Sciences",
+   "category": "Academic Departments",
+   "image": "eum-main-building.jpg",
+   "description": "Department of Social & Behavioral Sciences with 8 rooms.",
+   "details": [
+    [
+     "Building",
+     "Old Building"
+    ],
+    [
+     "Total rooms",
+     "8"
+    ],
+    [
+     "Total offices",
+     "3"
+    ],
+    [
+     "First floor",
+     "8 rooms"
+    ],
+    [
+     "Offices",
+     "HOD Office; Professor Office; Staff Room"
+    ]
+   ],
+   "total_rooms": 8,
+   "lat": 30.21991,
+   "lng": 71.44675
+  },
+  {
+   "id": 7,
+   "name": "Department of Urdu & Islamic Studies",
+   "category": "Academic Departments",
+   "image": "eum-main-building.jpg",
+   "description": "Department of Urdu & Islamic Studies with 5 rooms.",
+   "details": [
+    [
+     "Building",
+     "Old Building"
+    ],
+    [
+     "Total rooms",
+     "5"
+    ],
+    [
+     "Total offices",
+     "1"
+    ],
+    [
+     "First floor",
+     "Urdu 1, 2; Islamiat 1, 2, 3"
+    ],
+    [
+     "Offices",
+     "HoD Room; Staff Room"
+    ]
+   ],
+   "total_rooms": 5,
+   "lat": 30.22051,
+   "lng": 71.44325
+  },
+  {
+   "id": 8,
+   "name": "Department of Physics",
+   "category": "Academic Departments",
+   "image": "eum-main-building.jpg",
+   "description": "Department of Physics with 4 rooms.",
+   "details": [
+    [
+     "Building",
+     "Main Campus"
+    ],
+    [
+     "Total rooms",
+     "4"
+    ],
+    [
+     "Total offices",
+     "3"
+    ],
+    [
+     "First floor",
+     "All rooms"
+    ]
+   ],
+   "total_rooms": 4,
+   "lat": 30.22051,
+   "lng": 71.44395
+  },
+  {
+   "id": 9,
+   "name": "Department of Mathematics & Statistics",
+   "category": "Academic Departments",
+   "image": "eum-mathematics-statistics.jpg",
+   "description": "Department of Mathematics & Statistics with 6 rooms.",
+   "details": [
+    [
+     "Total rooms",
+     "6"
+    ],
+    [
+     "Total offices",
+     "1"
+    ],
+    [
+     "Ground floor",
+     "M&S GF-01 to 06"
+    ],
+    [
+     "Offices",
+     "M&S GF-03 (Office)"
+    ]
+   ],
+   "total_rooms": 6,
+   "lat": 30.22051,
+   "lng": 71.44465
+  },
+  {
+   "id": 10,
+   "name": "Department of English",
+   "category": "Academic Departments",
+   "image": "eum-english-department.jpg",
+   "description": "Department of English with 14 rooms.",
+   "details": [
+    [
+     "Total rooms",
+     "14"
+    ],
+    [
+     "Total offices",
+     "4"
+    ],
+    [
+     "Ground floor",
+     "7"
+    ],
+    [
+     "First floor",
+     "7"
+    ],
+    [
+     "Offices",
+     "HOD (G.F); Staff Room (G.F); Teacher's Office (1st F); Office (1st F) / Examination Controller"
+    ]
+   ],
+   "total_rooms": 14,
+   "lat": 30.22051,
+   "lng": 71.44535
+  },
+  {
+   "id": 11,
+   "name": "Department of Chemistry",
+   "category": "Academic Departments",
+   "image": "eum-main-building.jpg",
+   "description": "Department of Chemistry with 4 rooms.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ],
+    [
+     "Total rooms",
+     "4"
+    ],
+    [
+     "Total offices",
+     "1"
+    ],
+    [
+     "Ground floor",
+     "GF-1, GF-2, GF-3, GF-4 (consecutive, in front of the VC Office, near the Urdu Department)"
+    ],
+    [
+     "Details",
+     "2 Labs (1 on the ground floor, the other on the first floor)"
+    ],
+    [
+     "Offices",
+     "Faculty Staff Room"
+    ]
+   ],
+   "total_rooms": 4,
+   "lat": 30.22051,
+   "lng": 71.44605
+  },
+  {
+   "id": 12,
+   "name": "Department of Biological & Environmental Sciences",
+   "category": "Academic Departments",
+   "image": "eum-zoology.jpg",
+   "description": "Department of Biological & Environmental Sciences with 5 rooms.",
+   "details": [
+    [
+     "Building",
+     "Zoology Department"
+    ],
+    [
+     "Total rooms",
+     "5"
+    ],
+    [
+     "Total offices",
+     "5"
+    ],
+    [
+     "Ground floor",
+     "5 (G-01, G-02, G-03, G-04, G-05)"
+    ],
+    [
+     "Details",
+     "Two Labs, One Museum (all on 1st floor)"
+    ],
+    [
+     "Offices",
+     "1 HOD Office (G.F); 4 other offices"
+    ]
+   ],
+   "total_rooms": 5,
+   "lat": 30.22051,
+   "lng": 71.44675
+  },
+  {
+   "id": 13,
+   "name": "Department of Bioscience & Technology",
+   "category": "Academic Departments",
+   "image": "eum-zoology.jpg",
+   "description": "Department of Bioscience & Technology with 6 rooms.",
+   "details": [
+    [
+     "Building",
+     "Zoology Main Building"
+    ],
+    [
+     "Total rooms",
+     "6"
+    ],
+    [
+     "Total offices",
+     "2"
+    ],
+    [
+     "First floor",
+     "6 Classrooms (consecutive)"
+    ],
+    [
+     "Details",
+     "LAB MLT-1 (First Floor)"
+    ],
+    [
+     "Offices",
+     "Office F-01 (Dr. Zeeshan Sajid); F-02 (Dr. Raheela Waheed)"
+    ]
+   ],
+   "total_rooms": 6,
+   "lat": 30.22111,
+   "lng": 71.44325
+  },
+  {
+   "id": 14,
+   "name": "IT Center",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22111,
+   "lng": 71.44395
+  },
+  {
+   "id": 15,
+   "name": "Directorate of Press, Media & Publication (PRO)",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22111,
+   "lng": 71.44465
+  },
+  {
+   "id": 16,
+   "name": "Vice Chancellor Office",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22111,
+   "lng": 71.44535
+  },
+  {
+   "id": 17,
+   "name": "Registrar Office",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22111,
+   "lng": 71.44605
+  },
+  {
+   "id": 18,
+   "name": "Treasurer Office",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22111,
+   "lng": 71.44675
+  },
+  {
+   "id": 19,
+   "name": "Controller of Examinations",
+   "category": "Administration",
+   "image": "eum-main-building-offices.jpg",
+   "description": "University administrative office, located in the Main Building.",
+   "details": [
+    [
+     "Building",
+     "Main Building"
+    ]
+   ],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44325
+  },
+  {
+   "id": 20,
+   "name": "Library",
+   "category": "Student Facilities",
+   "image": "eum-library.jpg",
+   "description": "Study space and reading resources for students.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44395
+  },
+  {
+   "id": 21,
+   "name": "Cafeteria",
+   "category": "Student Facilities",
+   "image": "eum-cafeteria.jpg",
+   "description": "Campus canteen for meals and refreshments.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44465
+  },
+  {
+   "id": 22,
+   "name": "Bank",
+   "category": "Student Facilities",
+   "image": "eum-bank.jpg",
+   "description": "On-campus banking services.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44535
+  },
+  {
+   "id": 23,
+   "name": "Dispensary",
+   "category": "Student Facilities",
+   "image": "eum-dispensary.jpg",
+   "description": "First aid and basic medical care.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44605
+  },
+  {
+   "id": 24,
+   "name": "Print Shop",
+   "category": "Student Facilities",
+   "image": "eum-print-shop.jpg",
+   "description": "Printing and photocopy services.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22171,
+   "lng": 71.44675
+  },
+  {
+   "id": 25,
+   "name": "Al-Ghazali Hall",
+   "category": "Administration",
+   "image": "eum-al-ghazali-hall.jpg",
+   "description": "Hall for seminars and university events.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22231,
+   "lng": 71.44325
+  },
+  {
+   "id": 26,
+   "name": "Sports Ground",
+   "category": "Sports & Grounds",
+   "image": "eum-sports-ground.jpg",
+   "description": "Open sports ground with volleyball and football nets.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22231,
+   "lng": 71.44395
+  },
+  {
+   "id": 27,
+   "name": "Girls Ground",
+   "category": "Sports & Grounds",
+   "image": "eum-girls-ground.jpg",
+   "description": "Green lawn with the Emerson globe monument.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22231,
+   "lng": 71.44465
+  },
+  {
+   "id": 28,
+   "name": "Main Building",
+   "category": "Campus Landmarks",
+   "image": "eum-main-building.jpg",
+   "description": "The main building of Emerson University Multan.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22231,
+   "lng": 71.44535
+  },
+  {
+   "id": 29,
+   "name": "University Entrance",
+   "category": "Campus Landmarks",
+   "image": "eum-entrance.jpg",
+   "description": "Welcome board at the university entrance.",
+   "details": [],
+   "total_rooms": null,
+   "lat": 30.22231,
+   "lng": 71.44605
+  }
+ ],
+ "center": [
+  30.22111,
+  71.445
+ ]
+};
+let data,map,line,markers={},cat='All Locations';
+const $=id=>document.getElementById(id),G='https://www.google.com/maps',rad=x=>x*Math.PI/180;
+const gq=l=>encodeURIComponent(l.name+' Emerson University Multan');
+const find=id=>data.locations.find(x=>x.id==id);
+const rows=l=>l.details.map(([k,v])=>`<div class="row"><b>${k}:</b> ${v}</div>`).join('');
+function metres(a,b){const R=6371000,dl=rad(b.lat-a.lat),dn=rad(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function heading(a,b){const y=Math.sin(rad(b.lng-a.lng))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lng-a.lng));
+ return ['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(((Math.atan2(y,x)*180/Math.PI)+360)%360/45)%8];}
+function show(id){$('to').value=id;route();location.hash='#route';}
+function route(){const a=find($('from').value),b=find($('to').value);
+ if(!b){$('result').textContent='Select a destination.';return;}
+ let t='',btn=`<a class="btn gold" target="_blank" rel="noopener" href="${G}/search/?api=1&query=${gq(b)}">Open in Google Maps</a>`;
+ if(line){map.removeLayer(line);line=null;}
+ if(a&&a.id!==b.id){const m=Math.round(metres(a,b)),min=Math.max(1,Math.round(m/80));
+  t=`<div class="trip"><b>${a.name}</b><br>to <b>${b.name}</b><div class="big">About ${min} min walk (${m} m)</div><div>Direction: walk ${heading(a,b)} for about ${m} m to reach ${b.name}.</div><small>Estimated from map positions at an average walking speed of 80 m/min.</small></div>`;
+  line=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#14284b',weight:4,dashArray:'8'}).addTo(map);map.fitBounds(line.getBounds(),{padding:[40,40]});
+  btn=`<a class="btn gold" target="_blank" rel="noopener" href="${G}/dir/?api=1&origin=${encodeURIComponent(a.name+' Emerson University Multan')}&destination=${gq(b)}&travelmode=walking">Get Directions in Google Maps</a> `+btn;
+ } else map.setView([b.lat,b.lng],18);
+ markers[b.id].openPopup();
+ $('result').innerHTML=`${t}<b>${b.name}</b><br><small>${b.category}</small>${rows(b)}<img src="${b.image}" alt="${b.name}"><div class="btns">${btn}</div>`;}
+function openM(id){const l=find(id);
+ $('mbody').innerHTML=`<img src="${l.image}" alt="${l.name}"><div class="mb"><span class="tag">${l.category}</span><h3>${l.name}</h3><p>${l.description}</p>${rows(l)}<div class="btns"><a class="btn gold" target="_blank" rel="noopener" href="${G}/search/?api=1&query=${gq(l)}">Open in Google Maps</a> <button class="btn dark" onclick="closeM();show(${l.id})">Set as Destination</button></div></div>`;
+ $('modal').hidden=false;document.body.style.overflow='hidden';}
+function closeM(){$('modal').hidden=true;document.body.style.overflow='';}
+$('mx').onclick=closeM;$('modal').onclick=e=>{if(e.target.id==='modal')closeM();};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();});
+function cards(){const s=$('q').value.toLowerCase(),r=data.locations.filter(l=>(cat==='All Locations'||l.category===cat)&&JSON.stringify(l).toLowerCase().includes(s));
+ $('cards').innerHTML=r.map(l=>`<div class="loc" onclick="openM(${l.id})"><img src="${l.image}" alt="${l.name}" loading="lazy"><div><span class="tag">${l.category}</span><h3>${l.name}</h3><p>${l.description}</p><span class="more">Tap for details</span></div></div>`).join('')||'<p>No locations found.</p>';}
+Promise.resolve(DATA).then(d=>{data=d;const L_=d.locations,cats=['All Locations',...new Set(L_.map(l=>l.category))];
+ $('stats').innerHTML=[[L_.length,'Campus Locations'],[L_.filter(l=>l.category==='Academic Departments').length,'Departments'],[L_.filter(l=>l.category==='Student Facilities').length,'Student Facilities'],[L_.reduce((s,l)=>s+(l.total_rooms||0),0),'Department Rooms']].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const o='<option value="">Select location</option>'+L_.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');$('from').innerHTML=o;$('to').innerHTML=o;
+ map=L.map('map').setView(d.center,17);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+ L_.forEach(l=>markers[l.id]=L.marker([l.lat,l.lng]).addTo(map).bindPopup(`<b>${l.name}</b>`).on('click',()=>show(l.id)));
+ $('chips').innerHTML=cats.map(c=>`<span class="chip${c===cat?' on':''}">${c}</span>`).join('');
+ $('chips').onclick=e=>{if(e.target.className.includes('chip')){cat=e.target.textContent;[...$('chips').children].forEach(c=>c.classList.toggle('on',c.textContent===cat));cards();}};
+ $('q').oninput=cards;$('go').onclick=route;
+ $('reset').onclick=()=>{$('from').value=$('to').value='';if(line){map.removeLayer(line);line=null;}map.setView(d.center,17);$('result').textContent='Select two locations to begin.';};cards();
+}).catch(e=>{console.error(e);$('cards').innerHTML='<p>Could not load the campus data.</p>';});
+</script></body></html>
